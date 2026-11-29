@@ -19,6 +19,10 @@ class Terrain:
             return 0
         elif self.sol=="Ligne":
             return 0
+        elif self.sol=="Sable":
+            return 0
+        elif self.sol=="Boue":
+            return 0
         else:
             raise ValueError(f"y'a une erreur dans le nom de sol a {self.sol}")
     def determination_traction(self):#pour determiner la traction en general
@@ -36,6 +40,10 @@ class Terrain:
             return 0
         elif self.sol=="Ligne":
             return 0
+        elif self.sol=="Sable":
+            return 0
+        elif self.sol=="Boue":
+            return 0
         else:
             raise ValueError(f"y'a une erreur dans le nom de sol a {self.sol}")
     def determination_seuil(self):#pour determiner le seuil de decrochage
@@ -52,6 +60,10 @@ class Terrain:
         elif self.sol=="Mur":
             return 0
         elif self.sol=="Ligne":
+            return 0
+        elif self.sol=="Sable":
+            return 0
+        elif self.sol=="Boue":
             return 0
         else:
             raise ValueError(f"y'a une erreur dans le nom de sol a {self.sol}")

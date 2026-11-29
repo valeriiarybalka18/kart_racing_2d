@@ -1,6 +1,7 @@
 import pygame
-from constants import TILE_SIZE, FLOOR_COLOR
+from constants import TILE_SIZE
 from model.terrain import Terrain
+from model.textures import tile_sprite
 
 class RoadTile:
     """Case de la grille du circuit.
@@ -20,7 +21,5 @@ class RoadTile:
     def get_sprite(self, tile_size: int = TILE_SIZE) -> pygame.Surface:
         if self.sprite and self.sprite.get_width() == tile_size:
             return self.sprite
-        surface = pygame.Surface((tile_size, tile_size))
-        surface.fill(FLOOR_COLOR[self.terrain.sol])
-        self.sprite = surface
+        self.sprite = tile_sprite(self.terrain.sol, self.col, self.row, tile_size)
         return self.sprite
