@@ -3,6 +3,8 @@ from model.car import Car
 from model.circuit import Circuit
 from model.road_tile import RoadTile
 from model.terrain import Terrain
+import pygame
+
 
 
 class GameModel:
@@ -35,22 +37,42 @@ class GameModel:
             grid.append(liste)
             liste=[]
         self.circuit = Circuit(grid=grid)
-        self.spawn_car(info["start_col"], info["start_row"])
+        self.spawn_car(info["start_col"], info["start_row"],info["start_orientation"])
 
-    def spawn_car(self, start_col:int, start_row:int) -> None:
-        self.car = Car(start_col, start_row)
+    def spawn_car(self, start_col:int, start_row:int,orientation:float) -> None:
+        self.car = Car(start_col, start_row,orientation)
 
-    def update(self) -> None:
+    def _toucher_mur(self)-> bool:
+        coins=self.car.coins()
+        for i in coins:
+            tile=self.circuit.get_tile_at_pixel(i.x, i.y)
+            
+
+            if tile is None or tile.terrain.is_wall:
+                return True 
+        return False
+
+    def update(self, dt:float) -> None:
         if self.state != GameState.RACING or self.circuit is None:
             return
-        self.car.update_position()
-        self.endroit=self.circuit.get_tile_at_pixel(self.car.x,self.car.y)
-        if self.endroit is not None:
-            grip=self.endroit.terrain.determination_grip()
-        else:
-            grip=0
+        pos_x=self.car.position.x
+        pos_y=self.car.position.y
+        tile=self.circuit.get_tile_at_pixel(pos_x, pos_y)
+        if tile is None or tile.terrain.is_void:
+            self.car.teleport(self.car.start_postion, self.car.start_orientation)
+            return
+        pos=pygame.math.Vector2(self.car.position.copy())
+        degre=self.car.orientation
+        self.car.update(dt, tile.terrain)
+        if self._toucher_mur():
+            self.car.position=pos
+            self.car.orientation=degre
+            self.car.velocity=self.car.bounce()
+
+
 
     def return_to_menu(self) -> None:
         self.state=GameState.MENU
         self.circuit=None
         self.car=None
+

@@ -2,16 +2,28 @@ WINDOW_WIDTH = 1920
 WINDOW_HEIGHT = 1080
 FPS = 60
 
+DT=1/FPS
+
 TILE_SIZE = 15
 GRID_COLS = 128
 GRID_ROWS = 72
 
-CAR_ACCELERATION = 0.05
-CAR_WIDTH = 35
-CAR_HEIGHT = 58
-CAR_BRAKE_FORCE=0.1
-CAR_REVERSE_ACCELERATION=0.05
-CAR_MAX_REVERSE=2
+CAR_ACCELERATION = 180.0
+CAR_WIDTH = 58
+CAR_HEIGHT = 35
+CAR_WHEELBASE = 50
+CAR_BRAKE_FORCE = 360.0
+CAR_REVERSE_ACCELERATION = 180.0
+CAR_MAX_REVERSE = 120.0
+CAR_MAX_STEERING_ANGLE = 30.0
+CAR_STEERING_RATE = 120.0 #degres/s(braquage complet en 0,25s)
+CAR_STEERING_RECENTER_RATE = 90.0 #degres/s(retour droit en 0,33s)
+CAR_AIR_DRAG = 0.6 #coeff des frottements de l'air
+CAR_STOP_THRESHOLD = 1.0 #seuil d'arret de la voiture
+A_LAT_MAX = 500 #px/s^2,  acceleration lateral max
+DRIFT_FRICTION_SCALE = 4
+DRIFT_EXIT_LATERAL_SPEED = 15.0
+WALL_RESTITUTION=0.3
 
 FLOOR_TYPE={"A":"Asphalte","T":"Terre","H":"Herbe","G":"Glace","V":"Vide","M":"Mur","L":"Ligne","S":"Sable","O":"Boue"}
 FLOOR_COLOR = {"Asphalte": (62, 63, 68), "Terre": (128, 92, 58), "Herbe": (58, 140, 62),"Glace": (176, 222, 242), "Vide": (24, 70, 130), "Mur": (150, 58, 48),"Ligne": (255, 255, 255),"Sable": (222, 196, 130),"Boue": (92, 66, 42)}
@@ -174,9 +186,11 @@ class GameState:
 
 # --- Circuits ---
 CIRCUITS=[
-    {"name":"Circuit 1", "start_col":59, "start_row":11,"layout":C1},
-    {"name":"Circuit 2", "start_col":22, "start_row":34,"layout":C2}
+    {"name":"Circuit 1", "start_col":59, "start_row":11,"layout":C1,"start_orientation":0.0},
+    {"name":"Circuit 2", "start_col":22, "start_row":34,"layout":C2,"start_orientation":90.0}
 ]
+
+CAR_DRAG_FACTOR = {"Asphalte" : 1.0, "Herbe" : 1.4, "Terre" : 1.4, "Glace" : 0.5, "Vide" : 1.0,"Sable":1.6,"Boue":1.2,"Ligne":1.0}
 
 # --- Couleurs UI ---
 COLOR_BG = (15, 15, 25)
