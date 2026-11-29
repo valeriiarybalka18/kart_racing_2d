@@ -1,15 +1,20 @@
 import random
-from constants import OBJET_POIDS
+from constants import OBJET_POIDS,CHAMPIGNON_BOOST
 def choix_objet():
     liste_objets=list(OBJET_POIDS.keys())
     liste_poids=list(OBJET_POIDS.values())
-    a=random.choices(liste_objets,liste_poids)
-    return a[0]
+    return random.choices(liste_objets,liste_poids)[0]
 
 class Objet:
-    def __init__(self):
-        self.objet=choix_objet()
+    def __init__(self,nom:str):
+        self.nom=nom
 
-    def utiliser(self,joueur):
+    def utiliser(self,voiture,modele):
         pass
 
+class Champignon(Objet):
+    super().__init("Champignon")
+    def utiliser(self, voiture, modele):
+        voiture.apply_boost(CHAMPIGNON_BOOST)
+
+class

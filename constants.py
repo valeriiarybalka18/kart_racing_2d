@@ -24,6 +24,7 @@ A_LAT_MAX = 500 #px/s^2,  acceleration lateral max
 DRIFT_FRICTION_SCALE = 4
 DRIFT_EXIT_LATERAL_SPEED = 15.0
 WALL_RESTITUTION=0.3
+CHAMPIGNON_BOOST = 150.0
 
 FLOOR_TYPE={"A":"Asphalte","T":"Terre","H":"Herbe","G":"Glace","V":"Vide","M":"Mur","L":"Ligne","S":"Sable","O":"Boue"}
 FLOOR_COLOR = {"Asphalte": (62, 63, 68), "Terre": (128, 92, 58), "Herbe": (58, 140, 62),"Glace": (176, 222, 242), "Vide": (24, 70, 130), "Mur": (150, 58, 48),"Ligne": (255, 255, 255),"Sable": (222, 196, 130),"Boue": (92, 66, 42)}
