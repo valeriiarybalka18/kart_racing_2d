@@ -5,6 +5,9 @@ FPS = 60
 DT=1/FPS
 
 TILE_SIZE = 15
+TOTAL_LAPS = 3
+COUNTDOWN_SECONDS = 3
+SHOW_CHECKPOINTS = True  # dessine les checkpoints (debug)
 GRID_COLS = 128
 GRID_ROWS = 72
 
@@ -186,11 +189,35 @@ class GameState:
     CIRCUIT_SELECT="circuit_select"
     MODE_SELECT = "mode_select"
     CAR_SELECT = "car_select"
+    FINISHED = "finished"
 
 # --- Circuits ---
+# Checkpoints : (col, row, sens) = une case sur la piste et le sens du trait
+# ("v" = trait vertical, "h" = trait horizontal). Le trait est ajusté
+# automatiquement à la largeur de la route (cases de CHECKPOINT_ROAD).
+# Ils sont à franchir DANS L'ORDRE ; le n°0 est la ligne d'arrivée.
+CHECKPOINT_ROAD = "ALOTG"   # lettres considérées comme de la route
+CHECKPOINT_MARGIN = 1       # cases ajoutées de chaque côté de la route
+CHECKPOINTS_C1 = [
+    (64, 10, "v"),   # 0 : ligne d'arrivée
+    (110, 36, "h"),  # 1 : côté droit
+    (64, 61, "v"),   # 2 : bas
+    (10, 36, "h"),   # 3 : côté gauche
+]
+CHECKPOINTS_C2 = [
+    (22, 30, "h"),   # 0 : ligne d'arrivée
+    (45, 9, "v"),    # 1 : virage du haut
+    (112, 25, "h"),  # 2 : descente à droite
+    (88, 35, "v"),   # 3 : retour vers la gauche (boue)
+    (95, 48, "v"),   # 4 : partie centrale vers la droite
+    (30, 63, "v"),   # 5 : ligne droite du bas
+]
+
 CIRCUITS=[
-    {"name":"Circuit 1", "start_col":59, "start_row":11,"layout":C1,"start_orientation":0.0},
-    {"name":"Circuit 2", "start_col":22, "start_row":34,"layout":C2,"start_orientation":90.0}
+    {"name":"Circuit 1", "start_col":59, "start_row":11,"layout":C1,"start_orientation":0.0,
+     "checkpoints":CHECKPOINTS_C1},
+    {"name":"Circuit 2", "start_col":22, "start_row":34,"layout":C2,"start_orientation":90.0,
+     "checkpoints":CHECKPOINTS_C2}
 ]
 # --- Voitures ---
 CARS = [
