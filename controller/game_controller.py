@@ -7,6 +7,7 @@ from constants import (
 from model.game_model import GameModel
 from view.game_view import GameView
 from controller.input_handler import InputHandler
+from controller.sound_manager import SoundManager
 
 
 class GameController:
@@ -23,6 +24,7 @@ class GameController:
         self.model = GameModel()
         self.view = GameView(self.screen)
         self.input_handler = InputHandler()
+        self.sound = SoundManager()
         self.running = True
 
     def run(self) -> None:
@@ -45,6 +47,10 @@ class GameController:
     def handle_keydown(self, key: int) -> None:
         """Redirige les touches selon l'état actuel du jeu."""
         state = self.model.state
+
+        if key == pygame.K_m:
+            self.sound.toggle_mute()
+            return
 
         if state == GameState.MENU:
             self.handle_menu_key(key)
@@ -127,6 +133,7 @@ class GameController:
             self.model.return_to_menu()
 
     def update(self) -> None:
+        self.sound.update(self.model.state)
         if self.model.state != GameState.RACING:
             return
 

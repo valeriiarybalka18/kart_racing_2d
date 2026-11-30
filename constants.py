@@ -235,3 +235,8 @@ COLOR_TEXT = (240, 240, 240)
 COLOR_ACCENT = (255, 200, 0)
 COLOR_PANEL = (30, 30, 50)
 COLOR_PANEL_BORDER = (60, 60, 100)
+
+# --- Musique ---
+import os as _os
+MUSIC_DIR = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "assets", "music")
+MUSIC_VOLUME = 0.5   # entre 0.0 et 1.0
