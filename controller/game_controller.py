@@ -1,8 +1,7 @@
-
-import pygame
+import pygame  # type: ignore[reportMissingImports]
 import sys
 from constants import (
-    WINDOW_WIDTH, WINDOW_HEIGHT, FPS,
+    WINDOW_WIDTH, WINDOW_HEIGHT, FPS, DT,
     GameState
 )
 from model.game_model import GameModel
@@ -14,7 +13,12 @@ class GameController:
     """Contrôleur principal du jeu."""
 
     def __init__(self):
-        self.screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
+        """Crée la fenêtre, l'horloge, le modèle,
+        la vue et le gestionnaire d'entrées."""
+        self.screen = pygame.display.set_mode(
+            (WINDOW_WIDTH, WINDOW_HEIGHT),
+            pygame.FULLSCREEN | pygame.SCALED,
+        )
         self.clock = pygame.time.Clock()
         self.model = GameModel()
         self.view = GameView(self.screen)
@@ -123,7 +127,7 @@ class GameController:
         car = self.model.car
 
         self.apply_input(car, p1_input)
-        self.model.update()
+        self.model.update(DT)
 
     def apply_input(self, car, player_input) -> None:
         """Applique les commandes du joueur à sa voiture."""
@@ -132,6 +136,10 @@ class GameController:
 
         if player_input['brake']:
             car.brake()
+        if player_input['steer_right']:
+            car.steer_right()
+        if player_input['steer_left']:
+            car.steer_left()
 
     def render(self) -> None:
         """Demande à la vue de dessiner le jeu."""
