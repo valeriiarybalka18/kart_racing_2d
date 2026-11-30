@@ -1,8 +1,7 @@
-
-import pygame
+import pygame  # type: ignore[reportMissingImports]
 import sys
 from constants import (
-    WINDOW_WIDTH, WINDOW_HEIGHT, FPS,
+    WINDOW_WIDTH, WINDOW_HEIGHT, FPS, DT,
     GameState
 )
 from model.game_model import GameModel
@@ -14,7 +13,12 @@ class GameController:
     """Contrôleur principal du jeu."""
 
     def __init__(self):
-        self.screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
+        """Crée la fenêtre, l'horloge, le modèle,
+        la vue et le gestionnaire d'entrées."""
+        self.screen = pygame.display.set_mode(
+            (WINDOW_WIDTH, WINDOW_HEIGHT),
+            pygame.FULLSCREEN | pygame.SCALED,
+        )
         self.clock = pygame.time.Clock()
         self.model = GameModel()
         self.view = GameView(self.screen)
@@ -56,6 +60,8 @@ class GameController:
 
         elif state == GameState.RACING:
             self.handle_racing_key(key)
+        elif state == GameState.FINISHED:
+            self.handle_finished_key(key)
 
     def handle_menu_key(self, key: int) -> None:
         """Gère les touches du menu principal."""
@@ -94,6 +100,12 @@ class GameController:
         elif key == pygame.K_ESCAPE:
             self.model.state = GameState.MODE_SELECT
 
+
+    def handle_finished_key(self, key: int) -> None:
+        """Après la course : Entrée ou Échap pour revenir au menu."""
+        if key in (pygame.K_RETURN, pygame.K_ESCAPE):
+            self.model.return_to_menu()
+
     def handle_circuit_select_key(self, key: int) -> None:
         """Gère la sélection du circuit."""
         if key == pygame.K_UP:
@@ -115,15 +127,14 @@ class GameController:
             self.model.return_to_menu()
 
     def update(self) -> None:
-        """Met à jour le jeu pendant la course."""
         if self.model.state != GameState.RACING:
             return
 
-        p1_input = self.input_handler.get_inputs()
-        car = self.model.car
+        if self.model.countdown <= 0:
+            for i, car in enumerate(self.model.cars):
+                self.apply_input(car, self.input_handler.get_inputs(i))
+        self.model.update(DT)
 
-        self.apply_input(car, p1_input)
-        self.model.update()
 
     def apply_input(self, car, player_input) -> None:
         """Applique les commandes du joueur à sa voiture."""
@@ -132,6 +143,10 @@ class GameController:
 
         if player_input['brake']:
             car.brake()
+        if player_input['steer_right']:
+            car.steer_right()
+        if player_input['steer_left']:
+            car.steer_left()
 
     def render(self) -> None:
         """Demande à la vue de dessiner le jeu."""
