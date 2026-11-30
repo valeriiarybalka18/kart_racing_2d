@@ -138,23 +138,19 @@ class GameModel:
 
     def _check_checkpoints(self, player: int, car: Car,
                            old_pos: pygame.math.Vector2) -> None:
-        """Valide le prochain checkpoint si la voiture vient de le franchir.
-
-        Seul le checkpoint attendu compte : faire des petites boucles autour
-        de la ligne ou rouler à l'envers ne fait donc rien progresser.
-        Un tour est compté quand on repasse la ligne (checkpoint 0) après
-        avoir validé tous les autres dans l'ordre.
-        """
+        """Valide le prochain checkpoint si la voiture vient de le franchir."""
         if not self.checkpoints:
             return
         p1, p2 = self.checkpoints[car.next_checkpoint]
         if not self._segments_intersect(old_pos, car.position, p1, p2):
             return
         if car.next_checkpoint == 0:
-            car.laps_done += 1
-            if car.laps_done >= TOTAL_LAPS and self.winner is None:
-                self.winner = player
-                self.state = GameState.FINISHED
+            if car.lap_started:                 # vrai retour sur la ligne : un tour fini
+                car.laps_done += 1
+                if car.laps_done >= TOTAL_LAPS and self.winner is None:
+                    self.winner = player
+                    self.state = GameState.FINISHED
+            car.lap_started = True              # le 1er passage (départ) ne compte pas
         car.next_checkpoint = (car.next_checkpoint + 1) % len(self.checkpoints)
 
     def _update_car(self, car: Car, dt: float) -> bool:

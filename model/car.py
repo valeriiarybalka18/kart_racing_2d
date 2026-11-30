@@ -51,9 +51,8 @@ class Car:
         self.start_postion=pygame.math.Vector2(start_x, start_y)
         self.start_orientation=orientation
         self.laps_done = 0           # tours terminés
-        # Prochain checkpoint à franchir. La voiture démarre juste avant la
-        # ligne (checkpoint 0) : on attend donc d'abord le checkpoint 1.
-        self.next_checkpoint = 1
+        self.next_checkpoint = 0     # prochain checkpoint à atteindre
+        self.lap_started = False     # a déjà franchi la ligne une première fois ?
 
     def accelerate(self) -> None:
         """Demande d'accélérer pour la frame courante (intention)."""
@@ -216,14 +215,47 @@ class Car:
         self._reset_inputs()
 
     def build_sprite(self) -> pygame.Surface:
-        """Crée l'image de base de la voiture.
+        w, h = CAR_WIDTH, CAR_HEIGHT
+        surf = pygame.Surface((w, h), pygame.SRCALPHA)
+        cy = h // 2
 
-    Returns:
-        Surface rectangulaire de la taille CAR_WIDTH x CAR_HEIGHT.
-    """
-        surf = pygame.Surface((CAR_WIDTH, CAR_HEIGHT), pygame.SRCALPHA)
-        pygame.draw.rect(surf, self.color, (0, 0, CAR_WIDTH,
-                         CAR_HEIGHT), border_radius=5)
+        # teinte plus sombre de la couleur choisie (contours, ailerons)
+        dark = tuple(int(c * 0.55) for c in self.color)
+        tire = (20, 20, 20)
+        hub = (140, 140, 150)
+
+        # --- roues arrière : larges (vers la gauche du sprite) ---
+        for y in (0, h - 8):
+            pygame.draw.rect(surf, tire, (5, y, 16, 8), border_radius=3)
+            pygame.draw.rect(surf, hub, (11, y + 2, 4, 4), border_radius=2)
+
+        # --- roues avant : plus fines (vers la droite) ---
+        for y in (1, h - 8):
+            pygame.draw.rect(surf, tire, (38, y, 12, 7), border_radius=3)
+            pygame.draw.rect(surf, hub, (42, y + 2, 4, 3), border_radius=1)
+
+        # --- carrosserie : large derrière, effilée devant ---
+        body = [(3, 8), (34, 6), (w - 3, 13), (w - 3, h - 13), (34, h - 6), (3, h - 8)]
+        pygame.draw.polygon(surf, self.color, body)
+        pygame.draw.polygon(surf, dark, body, 2)
+
+        # --- aileron arrière (côté gauche) ---
+        pygame.draw.rect(surf, dark, (0, 5, 5, h - 10), border_radius=2)
+
+        # --- aileron avant (côté droit) ---
+        pygame.draw.rect(surf, dark, (w - 5, 8, 4, h - 16), border_radius=2)
+
+        # --- bande blanche sur le capot ---
+        pygame.draw.rect(surf, (255, 255, 255), (38, cy - 1, 13, 2))
+
+        # --- phares avant ---
+        for y in (11, h - 15):
+            pygame.draw.rect(surf, (255, 240, 150), (w - 7, y, 3, 4), border_radius=1)
+
+        # --- cockpit et casque du pilote ---
+        pygame.draw.ellipse(surf, (30, 30, 40), (19, 10, 17, h - 20))
+        pygame.draw.circle(surf, (235, 235, 235), (27, cy), 4)
+
         return surf
 
     def get_rotated_sprite(self) -> tuple[pygame.Surface, pygame.Rect]:
