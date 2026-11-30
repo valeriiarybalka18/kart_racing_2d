@@ -29,31 +29,6 @@ class Car:
     """
     def __init__(self, start_col: int, start_row: int,
                     orientation: float, color: tuple = (255, 0, 0)):
-<<<<<<< HEAD
-            """Place la voiture au centre de la case de départ, à l'arrêt.
-
-            Args:
-                start_col: Colonne de la case de départ.
-                start_row: Ligne de la case de départ.
-                orientation: Orientation de départ, en degrés.
-                color: Couleur de la voiture (RGB).
-            """
-            start_x = start_col * TILE_SIZE + TILE_SIZE // 2
-            start_y = start_row * TILE_SIZE + TILE_SIZE // 2
-            self.color = color
-            self.sprite = self.build_sprite()
-            self.position = pygame.math.Vector2(start_x, start_y)
-            self.sprite = self.build_sprite()
-            self.position = pygame.math.Vector2(start_x, start_y)
-            self.velocity = pygame.math.Vector2() #px/s
-            self.orientation:float = orientation
-            self.steering_angle:float = 0.0
-            self.is_drifting:bool = False
-            self.acceleration:float = 0.0 #px/s^2
-            self.steering_input:int = 0 #-1:droite, 0:rien, +1:gauche
-            self.start_postion=pygame.math.Vector2(start_x, start_y)
-            self.start_orientation=orientation
-=======
         """Place la voiture au centre de la case de départ, à l'arrêt.
 
         Args:
@@ -78,7 +53,6 @@ class Car:
         self.laps_done = 0           # tours terminés
         self.next_checkpoint = 0     # prochain checkpoint à atteindre
         self.lap_started = False     # a déjà franchi la ligne une première fois ?
->>>>>>> feature/two-players
 
     def accelerate(self) -> None:
         """Demande d'accélérer pour la frame courante (intention)."""

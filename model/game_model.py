@@ -1,10 +1,6 @@
-<<<<<<< HEAD
-from constants import GameState, GRID_ROWS, GRID_COLS, CIRCUITS, CARS, FLOOR_TYPE
-=======
 from constants import (GameState, GRID_ROWS, GRID_COLS, CIRCUITS, CARS,
                        FLOOR_TYPE, TOTAL_LAPS, COUNTDOWN_SECONDS,
                        TILE_SIZE, CHECKPOINT_ROAD, CHECKPOINT_MARGIN)
->>>>>>> feature/two-players
 
 from model.car import Car
 from model.circuit import Circuit
@@ -66,17 +62,6 @@ class GameModel:
                 grid.append(liste)
                 liste = []
             self.circuit = Circuit(grid=grid)
-<<<<<<< HEAD
-            color = CARS[self.player_cars[0]]["color"]
-            self.spawn_car(info["start_col"], info["start_row"],
-                           info["start_orientation"], color)
-
-    def spawn_car(self, start_col: int, start_row: int,
-                  orientation: float, color: tuple) -> None:
-        self.car = Car(start_col, start_row, orientation, color)
-        
-
-=======
             self.checkpoints = [self._build_checkpoint(info["layout"], *cp)
                                 for cp in info["checkpoints"]]
             color = CARS[self.player_cars[0]]["color"]
@@ -99,7 +84,6 @@ class GameModel:
         def is_road(c, r):
             return (0 <= r < len(layout) and 0 <= c < len(layout[0])
                     and layout[r][c] in CHECKPOINT_ROAD)
->>>>>>> feature/two-players
 
         dc, dr = (0, 1) if axis == "v" else (1, 0)
         start = 0
