@@ -7,6 +7,7 @@ from constants import (
     CARAPACE_RAYON, CARAPACE_VITESSE, CARAPACE_VIE, CARAPACE_REBONDS_MAX,
     CARAPACE_DUREE_TOUR,
     CARAPACE_BLEUE_VITESSE, CARAPACE_BLEUE_VIE, CARAPACE_BLEUE_DUREE_TOUR,
+    EXPLOSION_DUREE,
 )
 
 Vecteur = pygame.math.Vector2
@@ -80,6 +81,17 @@ class BombePosee(Entite):
             for voiture in modele.voitures:
                 if self.position.distance_to(voiture.position) <= BOMBE_RAYON_EXPLOSION:
                     voiture.spin_out(BOMBE_DUREE_TOUR)
+            modele.ajouter_entite(ExplosionEffet(self.position, self.proprietaire))
+            self.active = False
+
+
+class ExplosionEffet(Entite):
+    """Souffle de la bombe : purement visuel, disparaît après EXPLOSION_DUREE."""
+    rayon = BOMBE_RAYON_EXPLOSION
+
+    def update(self, dt, modele):
+        super().update(dt, modele)
+        if self.age >= EXPLOSION_DUREE:
             self.active = False
 
 

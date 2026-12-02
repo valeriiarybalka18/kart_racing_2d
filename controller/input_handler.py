@@ -17,6 +17,12 @@ MAPPINGS = [
     },
 ]
 
+# Touches d'utilisation d'objet (appui ponctuel, pas maintenu)
+ITEM_KEYS = [
+    (pygame.K_SPACE, pygame.K_RSHIFT, pygame.K_RCTRL),   # Joueur 1
+    (pygame.K_LSHIFT, pygame.K_LCTRL),                   # Joueur 2
+]
+
 
 class InputHandler:
     """Lit l'état du clavier et le convertit en actions du jeu.
@@ -25,6 +31,14 @@ class InputHandler:
     """
     def __init__(self):
         self.mappings = MAPPINGS
+        self.item_keys = ITEM_KEYS
+
+    def item_player(self, key: int) -> int | None:
+        """Renvoie le joueur (0 ou 1) qui utilise un objet avec cette touche, sinon None."""
+        for player, keys in enumerate(self.item_keys):
+            if key in keys:
+                return player
+        return None
 
     def get_inputs(self, player: int = 0) -> dict:
         """Retourne les actions demandées par un joueur.

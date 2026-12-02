@@ -3,9 +3,12 @@ import pygame
 from constants import (
     WINDOW_WIDTH, WINDOW_HEIGHT, TILE_SIZE,
     COLOR_BG, COLOR_TEXT, COLOR_ACCENT, COLOR_PANEL, COLOR_PANEL_BORDER,
-    GameState, CIRCUITS, CARS, TOTAL_LAPS, SHOW_CHECKPOINTS
+    GameState, CIRCUITS, CARS, TOTAL_LAPS, SHOW_CHECKPOINTS,
+    CAR_WIDTH, FLOOR_TYPE, FLOOR_COLOR, DIFFICULTY_COLORS, CAR_STAT_RANGES, CAR_STAT_LABELS, OBJET_POIDS
 )
 from model.game_model import GameModel
+from model.car_sprites import car_sprite
+from view.objets_sprites import dessiner_icone, dessiner_boite, dessiner_entite, est_au_sol, arc_en_ciel
 
 
 class GameView:
@@ -14,6 +17,8 @@ class GameView:
         self.screen = screen
         self.font = pygame.font.SysFont("Arial", 24)
         self.big_font = pygame.font.SysFont("Arial", 120)
+        self.small_font = pygame.font.SysFont("Arial", 18)
+        self._minimaps = {}
 
     def draw(self, model: GameModel) -> None:
         self.screen.fill(COLOR_BG)
@@ -48,6 +53,9 @@ class GameView:
             text_color = COLOR_ACCENT if selected else COLOR_TEXT
             text_surf = self.font.render(circuit["name"], True, text_color)
             self.screen.blit(text_surf, text_surf.get_rect(center=rect.center))
+            self._draw_difficulte(circuit, rect)
+
+        self._draw_circuit_preview(model)
 
     def _draw_mode_select(self, model: GameModel) -> None:
         """Choix du nombre de joueurs (haut/bas pour changer, Entrée pour valider)."""
@@ -85,7 +93,7 @@ class GameView:
             car = CARS[model.player_cars[player]]
 
             # Panneau
-            panel = pygame.Rect(px - 150, 200, 300, 320)
+            panel = pygame.Rect(px - 150, 200, 300, 560)
             pygame.draw.rect(self.screen, COLOR_PANEL, panel, border_radius=8)
             pygame.draw.rect(self.screen, COLOR_ACCENT, panel, 3, border_radius=8)
 
@@ -93,11 +101,9 @@ class GameView:
             label = self.font.render(f"Joueur {player + 1}", True, COLOR_ACCENT)
             self.screen.blit(label, label.get_rect(center=(px, 235)))
 
-            # Aperçu de la voiture (rectangle de sa couleur)
-            preview = pygame.Rect(0, 0, 120, 70)
-            preview.center = (px, 340)
-            pygame.draw.rect(self.screen, car["color"], preview, border_radius=10)
-            pygame.draw.rect(self.screen, COLOR_TEXT, preview, 2, border_radius=10)
+            # Aperçu de la voiture (dessin du modèle)
+            preview = car_sprite(car, 2)
+            self.screen.blit(preview, preview.get_rect(center=(px, 340)))
 
             # Flèches
             left = self.font.render("<", True, COLOR_TEXT)
@@ -108,10 +114,13 @@ class GameView:
             # Nom de la voiture
             name = self.font.render(car["name"], True, COLOR_TEXT)
             self.screen.blit(name, name.get_rect(center=(px, 420)))
+            self._draw_car_stats(car, px)
 
             # Rappel des touches
             hint = self.font.render(controls[player], True, COLOR_PANEL_BORDER)
-            self.screen.blit(hint, hint.get_rect(center=(px, 480)))
+            self.screen.blit(hint, hint.get_rect(center=(px, 700)))
+            objet = self.small_font.render(["Objet : Espace", "Objet : Maj gauche"][player], True, COLOR_PANEL_BORDER)
+            self.screen.blit(objet, objet.get_rect(center=(px, 735)))
 
         enter = self.font.render("Entree : continuer   Echap : retour",
                                  True, COLOR_TEXT)
@@ -151,11 +160,17 @@ class GameView:
         if SHOW_CHECKPOINTS:
             self._draw_checkpoints(model)
 
+        self._draw_objets(model, au_sol=True)
+
         for car in model.cars:
+            self._draw_effets(car)
             surf, rect = car.get_rotated_sprite()
             self.screen.blit(surf, rect)
 
+        self._draw_objets(model, au_sol=False)
+
         self._draw_hud(model)
+        self._draw_hud_objets(model)
 
         if model.countdown > 0:
             self._draw_center_text(str(math.ceil(model.countdown)), self.big_font)
@@ -248,3 +263,104 @@ class GameView:
         surf = font.render(text, True, COLOR_ACCENT)
         self.screen.blit(surf, surf.get_rect(
             center=(WINDOW_WIDTH // 2, WINDOW_HEIGHT // 2)))
+
+    # --- Sélection du circuit (ajouts) ---
+    def _draw_difficulte(self, circuit, rect: pygame.Rect) -> None:
+        """Badge de difficulté à droite du nom du circuit."""
+        badge = pygame.Rect(rect.right + 15, rect.centery - 15, 150, 30)
+        pygame.draw.rect(self.screen, DIFFICULTY_COLORS[circuit["difficulte"]], badge, border_radius=15)
+        text_surf = self.small_font.render(circuit["difficulte"], True, (20, 20, 20))
+        self.screen.blit(text_surf, text_surf.get_rect(center=badge.center))
+
+    def _minimap(self, index: int) -> pygame.Surface:
+        """Aperçu du circuit : une couleur par case, agrandi 4 fois."""
+        if index not in self._minimaps:
+            layout = CIRCUITS[index]["layout"]
+            petite = pygame.Surface((len(layout[0]), len(layout)))
+            for r, ligne in enumerate(layout):
+                for c, lettre in enumerate(ligne):
+                    petite.set_at((c, r), FLOOR_COLOR[FLOOR_TYPE[lettre]])
+            self._minimaps[index] = pygame.transform.scale(petite, (petite.get_width() * 4,
+                                                                    petite.get_height() * 4))
+        return self._minimaps[index]
+
+    def _draw_circuit_preview(self, model: GameModel) -> None:
+        """Mini-carte, description et sols du circuit sélectionné."""
+        cx = WINDOW_WIDTH // 2
+        info = CIRCUITS[model.selected_circuit]
+        minimap = self._minimap(model.selected_circuit)
+        map_rect = minimap.get_rect(topleft=(1330, 295))
+        self.screen.blit(minimap, map_rect)
+        pygame.draw.rect(self.screen, COLOR_ACCENT, map_rect.inflate(6, 6), 3, border_radius=6)
+
+        desc = self.font.render(info["description"], True, COLOR_TEXT)
+        self.screen.blit(desc, desc.get_rect(center=(cx, 760)))
+
+        sols = []
+        for ligne in info["layout"]:
+            for lettre in ligne:
+                sol = FLOOR_TYPE[lettre]
+                if sol not in sols and sol not in ("Mur", "Ligne"):
+                    sols.append(sol)
+        x = cx - len(sols) * 65
+        for sol in sols:
+            pygame.draw.rect(self.screen, FLOOR_COLOR[sol], (x, 800, 20, 20), border_radius=4)
+            label = self.small_font.render(sol, True, COLOR_TEXT)
+            self.screen.blit(label, (x + 28, 800))
+            x += 130
+
+    # --- Sélection de la voiture (ajouts) ---
+    def _draw_car_stats(self, car: dict, px: int) -> None:
+        """Style du modèle et jauges de ses caractéristiques."""
+        style = self.small_font.render(car["style"], True, COLOR_TEXT)
+        self.screen.blit(style, style.get_rect(center=(px, 455)))
+        for k, (cle, label) in enumerate(CAR_STAT_LABELS.items()):
+            y = 500 + k * 34
+            bas, haut = CAR_STAT_RANGES[cle]
+            ratio = max(0.05, min(1.0, (car["stats"][cle] - bas) / (haut - bas)))
+            label_surf = self.small_font.render(label, True, COLOR_TEXT)
+            self.screen.blit(label_surf, label_surf.get_rect(midleft=(px - 135, y)))
+            barre = pygame.Rect(px - 15, y - 7, 150, 14)
+            pygame.draw.rect(self.screen, (20, 20, 35), barre, border_radius=7)
+            plein = pygame.Rect(barre.left, barre.top, int(barre.width * ratio), barre.height)
+            pygame.draw.rect(self.screen, (int(230 - 150 * ratio), int(90 + 140 * ratio), 70), plein, border_radius=7)
+
+    # --- Course (ajouts) ---
+    def _draw_objets(self, model: GameModel, au_sol: bool) -> None:
+        """Boîtes et pièges posés (sous les voitures), ou projectiles (au-dessus)."""
+        t = pygame.time.get_ticks() / 1000
+        if au_sol:
+            for boite in model.boites:
+                dessiner_boite(self.screen, boite, t)
+        for entite in model.entites:
+            if est_au_sol(entite) == au_sol:
+                dessiner_entite(self.screen, entite, t)
+
+    def _draw_effets(self, car) -> None:
+        """Aura de l'étoile et flammes du boost, dessinées sous la voiture."""
+        t = pygame.time.get_ticks() / 1000
+        if car.is_invincible:
+            halo = pygame.Surface((100, 100), pygame.SRCALPHA)
+            pygame.draw.circle(halo, (*arc_en_ciel(t, vitesse=2.0), 120), (50, 50), 40 + 4 * math.sin(t * 12))
+            self.screen.blit(halo, halo.get_rect(center=car.position))
+        if car.is_boosting:
+            arriere = car.position - car.forward * (CAR_WIDTH / 2 + 1)
+            for k, (couleur, longueur, largeur) in enumerate((((255, 120, 20), 26, 9), ((120, 200, 255), 15, 5))):
+                longueur *= 0.8 + 0.3 * math.sin(t * 40 + k)
+                for signe in (-1, 1):
+                    base = arriere + car.lateral * signe * 7
+                    pointe = base - car.forward * longueur
+                    cote = car.lateral * largeur / 2
+                    pygame.draw.polygon(self.screen, couleur, [base + cote, base - cote, pointe])
+
+    def _draw_hud_objets(self, model: GameModel) -> None:
+        """Case de l'objet en réserve, à droite du texte du HUD de chaque joueur."""
+        t = pygame.time.get_ticks() / 1000
+        for i, car in enumerate(model.cars):
+            case = pygame.Rect(200, 17 + i * 30, 28, 28)
+            pygame.draw.rect(self.screen, COLOR_PANEL, case, border_radius=6)
+            pygame.draw.rect(self.screen, arc_en_ciel(t) if car.objet else COLOR_PANEL_BORDER, case, 2, border_radius=6)
+            if car.objet is not None:
+                noms = list(OBJET_POIDS)
+                nom = noms[int(t * 14) % len(noms)] if car.roulette > 0 else car.objet.nom
+                dessiner_icone(self.screen, nom, case.center, 10)

@@ -131,6 +131,9 @@ class GameController:
         """Gère les touches pendant la course."""
         if key == pygame.K_ESCAPE:
             self.model.return_to_menu()
+        player = self.input_handler.item_player(key)
+        if player is not None:
+            self.model.utiliser_objet(player)
 
     def update(self) -> None:
         self.sound.update(self.model.state)

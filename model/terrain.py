@@ -23,6 +23,8 @@ class Terrain:
             return 0.8
         elif self.sol=="Boue":
             return 1.2
+        elif self.sol=="Boost":
+            return 1.4
         else:
             raise ValueError(f"y'a une erreur dans le nom de sol a {self.sol}")
     def determination_traction(self):#pour determiner la traction en general
@@ -44,6 +46,8 @@ class Terrain:
             return 0.5
         elif self.sol=="Boue":
             return 0.35
+        elif self.sol=="Boost":
+            return 1
         else:
             raise ValueError(f"y'a une erreur dans le nom de sol a {self.sol}")
     def determination_seuil(self):#pour determiner le seuil de decrochage
@@ -65,6 +69,8 @@ class Terrain:
             return 0.45
         elif self.sol=="Boue":
             return 0.4
+        elif self.sol=="Boost":
+            return 1
         else:
             raise ValueError(f"y'a une erreur dans le nom de sol a {self.sol}")
     def est_vide(self):
@@ -72,6 +78,9 @@ class Terrain:
 
     def est_mur(self):
         return self.sol=="Mur"
+
+    def est_boost(self):
+        return self.sol=="Boost"
 
 
     @property
@@ -92,3 +101,6 @@ class Terrain:
     @property
     def is_wall(self) -> bool:
         return self.est_mur()
+    @property
+    def is_boost(self) -> bool:
+        return self.est_boost()

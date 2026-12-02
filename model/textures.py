@@ -91,7 +91,16 @@ def _damier(surface, base, rng, n):
             surface.fill(couleur, (bords[i], bords[j], bords[i + 1] - bords[i], bords[j + 1] - bords[j]))
 
 
+def _boost(surface, base, rng, n):
+    """Case boost : bandes diagonales orange/jaune sans sens (la piste peut aller partout)."""
+    jaune = (255, 214, 40)
+    for k in range(-n, n, max(4, n // 3)):
+        pygame.draw.line(surface, jaune, (k, n), (k + n, 0), max(2, n // 6))
+    pygame.draw.rect(surface, _teinte(base, 60), surface.get_rect(), 1)
+
+
 TEXTURES = {
+    "Boost": _boost,
     "Asphalte": _asphalte,
     "Herbe": _herbe,
     "Terre": _terre,
