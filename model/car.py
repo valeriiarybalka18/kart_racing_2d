@@ -101,7 +101,6 @@ class Car:
             grip_threshold: Seuil d'adhérence du terrain sous la voiture.
         """
         s = self.longitudinal_speed*self.longitudinal_speed*abs(math.tan(math.radians(self.steering_angle)))/(CAR_WHEELBASE*A_LAT_MAX)
-        was_drifting=self.is_drifting
         if self.is_drifting:
             if s<grip_threshold and abs(self.lateral_speed)<DRIFT_EXIT_LATERAL_SPEED:
                 self.is_drifting=False

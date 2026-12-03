@@ -99,7 +99,7 @@ class GameController:
             self.model.select_next_car(0)
         elif self.model.nb_players == 2 and key == pygame.K_d:
             self.model.select_previous_car(1)
-        elif self.model.nb_players == 2 and key == pygame.K_q:
+        elif self.model.nb_players == 2 and key == pygame.K_a:
             self.model.select_next_car(1)
         elif key == pygame.K_RETURN:
             self.model.state = GameState.CIRCUIT_SELECT

@@ -9,11 +9,11 @@ MAPPINGS = [
         pygame.K_RIGHT: "steer_right",
         pygame.K_LEFT:  "steer_left",
     },
-    {   # Joueur 2 : Z Q S D
-        pygame.K_z: "accelerate",
+    {   # Joueur 2 : W A S D
+        pygame.K_w: "accelerate",
         pygame.K_s: "brake",
         pygame.K_d: "steer_right",
-        pygame.K_q: "steer_left",
+        pygame.K_a: "steer_left",
     },
 ]
 

@@ -86,7 +86,7 @@ class GameView:
             centers = [cx]
         else:
             centers = [3 * WINDOW_WIDTH // 4, WINDOW_WIDTH // 4]
-        controls = ["< >  (fleches)", "Q  D"]
+        controls = ["< >  (fleches)", "A  D"]
 
         for player in range(model.nb_players):
             px = centers[player]
